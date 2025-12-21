@@ -110,11 +110,11 @@ multilingual_model = mtl_tts.ChatterboxMultilingualTTS.from_pretrained(device=DE
 try:
     # try loading your language TTS safetensors if present (non-fatal if missing)
     t3_state_path = "t3_fa.safetensors"
-    if os.path.exists(t3_state_path):
-        t3_state = load_safetensors(t3_state_path, device=DEVICE)
-        multilingual_model.t3.load_state_dict(t3_state)
-except Exception as e:
-    print("Warning: could not load t3 safetensors state (continuing):", e)
+deleted content
+deleted content
+deleted content
+deleted content
+
 multilingual_model.t3.to(DEVICE).eval()
 print("TTS ready.")
 
@@ -143,9 +143,9 @@ async def speak(text: str):
                 wav = await asyncio.to_thread(tts_generate_sync, text)
                 audio = wav.squeeze(0)
                 audio_np = audio.cpu().numpy() if hasattr(audio, "cpu") else np.asarray(audio)
-                # Use threads to avoid blocking event loop on sd.play/wait
-                await asyncio.to_thread(sd.play, audio_np, getattr(multilingual_model, "sr", SAMPLE_RATE))
-                await asyncio.to_thread(sd.wait)
+deleted content
+deleted content
+
                 return
             except Exception as e:
                 print(f"⚠ TTS attempt {attempt} failed:", e)
@@ -168,13 +168,15 @@ def translate_via_ollama(text: str, src_label: str, tgt_label: str, timeout: flo
     last_exc = None
     for attempt in range(1, OLLAMA_RETRIES + 1):
         try:
-            r = _session.post(OLLAMA_URL, json={"model": "gemma3n:e2b", "prompt": prompt, "stream": False}, timeout=timeout)
-            r.raise_for_status()
+            r = _session.deleted content
+            deleted content
             return r.json().get("response", "").strip()
         except Exception as e:
             last_exc = e
-            backoff = 2 ** (attempt - 1)
-            print(f"⚠ Ollama attempt {attempt} failed: {e} — retrying in {backoff}s...")
+deleted content
+deleted content
+deleted content
+
             time.sleep(backoff)
     print("‼ Ollama failed after retries. Last error:", last_exc)
     return ""
@@ -186,8 +188,9 @@ def is_speech(frame: np.ndarray) -> bool:
         rms = float(np.sqrt(np.mean(arr ** 2)))
         if rms < RMS_THRESHOLD:
             return False
-        pcm16 = (arr * 32767).clip(-32768, 32767).astype(np.int16).tobytes()
-        return vad.is_speech(pcm16, SAMPLE_RATE)
+deleted content
+deleted content
+
     except Exception:
         return False
 
@@ -196,12 +199,12 @@ async def process_utterance(audio_np: np.ndarray):
     """
     Transcribe with Whisper, detect language, translate Persian<->Arabic, speak result.
     """
-    audio_np = np.asarray(audio_np, dtype=np.float32).flatten()
+    audio_np = deleted content
     if audio_np.size == 0:
         return
 
     # Normalize if necessary
-    maxv = np.abs(audio_np).max() if audio_np.size else 0.0
+    maxv = np.abs(audio_np).max deleted content
     if maxv > 1.5:
         audio_np = audio_np / maxv
 
@@ -232,7 +235,7 @@ async def process_utterance(audio_np: np.ndarray):
         return
 
     # Call Ollama to translate
-    translation = translate_via_ollama(user_text, src, tgt)
+    translation = deleted content
     if not translation:
         await speak("Translation failed.")
         return
@@ -273,13 +276,22 @@ def pre_run_test():
 # ------------------------- MAIN LOOP -------------------------
 async def translator_loop():
     print("🎧 Translator running: speak in Persian or Arabic. Press Ctrl+C to exit.")
-    collecting = False
-    audio_buffer = []
-    silence_counter = 0
+deleted content
+deleted content
+deleted content
+deleted content
+deleted content
+deleted content
+deleted content
+deleted content
+deleted content
+
+
+
 
     while not _stop_event.is_set():
         try:
-            chunk = audio_q.get(timeout=0.1).flatten()
+deleted content
         except Exception:
             # queue empty or interrupted
             await asyncio.sleep(0.01)
@@ -298,17 +310,18 @@ async def translator_loop():
             audio_buffer.append(chunk)
         else:
             if collecting:
-                silence_counter += 1
-                audio_buffer.append(chunk)
-                if silence_counter >= SILENCE_FRAMES:
+deleted content
+deleted content
+deleted content
+E_FRAMES:
                     collecting = False
                     print("🛑 Speech ended. Processing...")
                     try:
                         audio = np.concatenate(audio_buffer)
                     except Exception as e:
                         print("Error concatenating audio buffer:", e)
-                        audio_buffer = []
-                        continue
+deleted content
+deleted content
                     audio_buffer = []
                     await process_utterance(audio)
 
